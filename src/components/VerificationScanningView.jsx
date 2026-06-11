@@ -32,7 +32,7 @@ export default function VerificationScanningView({ onSwitchTab }) {
   const [otpCode, setOtpCode] = useState("");
   const [otpError, setOtpError] = useState("");
 
-  const [locationStr, setLocationStr] = useState("Chicago, IL, USA");
+  const [locationStr, setLocationStr] = useState("");
   const [deviceStr, setDeviceStr] = useState("iPhone 15 Pro (Safari Mobile)");
 
   // Automatically fetch device IP info fallback dynamically
@@ -46,6 +46,27 @@ export default function VerificationScanningView({ onSwitchTab }) {
       }
     } catch (_) {}
   }, []);
+
+
+useEffect(() => {
+  if (!navigator.geolocation) return;
+  
+  navigator.geolocation.getCurrentPosition(
+    async ({ coords }) => {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?lat=${coords.latitude}&lon=${coords.longitude}&format=json`
+        );
+        const data = await res.json();
+        const { city, town, village, state, country } = data.address;
+        setLocationStr(`${city || town || village || "Unknown"}, ${state || ""}, ${country || ""}`);
+      } catch {
+        setLocationStr(`${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}`);
+      }
+    },
+    () => setLocationStr("Location Denied")
+  );
+}, []);
 
   // Scan mutation
   const scanMutation = useMutation({

@@ -164,6 +164,8 @@ export default function MedicinesView() {
     // clear input fields
     setNewBatchNo("");
     setNewBatchQty(1);
+    setNewBatchMfg(""); 
+  setNewBatchExp(""); 
   };
 
   const handleRemoveBatch = (index) => {
@@ -184,6 +186,7 @@ export default function MedicinesView() {
       if (editingMed) {
         updateMutation.mutate({ id: editingMed.id, data: requestPayload });
       } else {
+        console.log(requestPayload);
         createMutation.mutate(requestPayload);
       }
     } catch (err) {

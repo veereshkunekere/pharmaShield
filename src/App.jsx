@@ -77,6 +77,8 @@ function MainLayout() {
     navigate(`/${tabName}`);
   };
 
+  const role = user?.role;
+
   return (
     <div className="min-h-screen bg-[#fcfdff] dark:bg-[#0a0a0c] text-slate-900 dark:text-slate-105 bg-grid-mesh relative flex flex-col justify-between transition-colors duration-300 overflow-x-hidden">
       
@@ -103,87 +105,58 @@ function MainLayout() {
           </div>
 
           {/* Desktop Navigation links */}
-          <nav className="hidden lg:flex items-center gap-1.5 text-xs font-bold" id="desktop-links">
+         {isAuthenticated &&  <nav className="hidden lg:flex items-center gap-1.5 text-xs font-bold" id="desktop-links">
             {/* PUBLIC NAVIGATION */}
-            <NavLink
-              to="/scan"
-              className={({ isActive }) => `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
-                isActive 
-                  ? "bg-cyan-500/10 text-cyan-500 font-extrabold" 
-                  : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              <SmartphoneNfc className="w-4 h-4" />
-              Dynamic Scanner
-            </NavLink>
-            <NavLink
-              to="/reports"
-              className={({ isActive }) => `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all mr-4 ${
-                isActive 
-                  ? "bg-rose-500/10 text-rose-500 font-extrabold" 
-                  : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              <AlertOctagon className="w-4 h-4" />
-              Counterfeit Watch
-            </NavLink>
+         
 
             {/* SECURAL AUDIT GATEWAYS - ONLY IN SECURE SESSIONS */}
             {isAuthenticated && (
               <>
                 <span className="h-5 w-[1px] bg-slate-200 dark:bg-slate-800 mr-2"></span>
-                <NavLink
-                  to="/"
-                  className={({ isActive }) => `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
-                    isActive 
-                      ? "bg-cyan-500/10 text-cyan-500 font-extrabold" 
-                      : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                  }`}
-                >
-                  <Activity className="w-4 h-4" />
-                  Audit Shell
-                </NavLink>
+                {role === "user" && (
+  <>
+    <NavLink to="/scan">Scan</NavLink>
+    <NavLink to="/reports">Reports</NavLink>
+  </>
+)}
 
-                {user?.role === "admin" && (
-                  <NavLink
-                    to="/manufacturers"
-                    className={({ isActive }) => `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
-                      isActive 
-                        ? "bg-cyan-500/10 text-cyan-500 font-extrabold" 
-                        : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                    }`}
-                  >
-                    <Building2 className="w-4 h-4" />
-                    Manufacturers
-                  </NavLink>
-                )}
+{role === "manufacturer" && (
+  <>
+    <NavLink to="/medicines"
+    className={({ isActive }) =>
+    `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
+      isActive
+        ? "bg-cyan-500/10 text-cyan-500 font-extrabold"
+        : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+    }`
+  }
+    >Medicines</NavLink>
+    <NavLink
+  to="/qr"
+  className={({ isActive }) =>
+    `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
+      isActive
+        ? "bg-cyan-500/10 text-cyan-500 font-extrabold"
+        : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+    }`
+  }
+>
+  <QrCode className="w-4 h-4" />
+  QR Codes
+</NavLink>
+  </>
+)}
 
-                <NavLink
-                  to="/medicines"
-                  className={({ isActive }) => `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
-                    isActive 
-                      ? "bg-cyan-500/10 text-cyan-500 font-extrabold" 
-                      : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                  }`}
-                >
-                  <Pill className="w-4 h-4" />
-                  Prescriptions
-                </NavLink>
-
-                <NavLink
-                  to="/qr"
-                  className={({ isActive }) => `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
-                    isActive 
-                      ? "bg-cyan-500/10 text-cyan-500 font-extrabold" 
-                      : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                  }`}
-                >
-                  <QrCode className="w-4 h-4" />
-                  Security Codes
-                </NavLink>
+{role === "admin" && (
+  <>
+    <NavLink to="/">Dashboard</NavLink>
+    <NavLink to="/manufacturers">Manufacturers</NavLink>
+    
+  </>
+)}
               </>
             )}
-          </nav>
+          </nav>}
 
           {/* Setting utility bar controls */}
           <div className="flex items-center gap-2">
@@ -241,63 +214,52 @@ function MainLayout() {
       {/* Mobile Menu Panel Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden glass border-b border-slate-204/60 dark:border-slate-800 relative z-30 p-4 space-y-2 animate-fade-in text-xs font-extrabold shadow-lg">
-          <NavLink
-            to="/scan"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 p-2.5 rounded-lg text-slate-550 dark:text-slate-350"
-          >
-            <SmartphoneNfc className="w-4 h-4 text-cyan-500" />
-            Dynamic Scanner
-          </NavLink>
-          <NavLink
-            to="/reports"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 p-2.5 rounded-lg text-slate-550 dark:text-slate-350"
-          >
-            <AlertOctagon className="w-4 h-4 text-rose-500" />
-            Counterfeit Watch
-          </NavLink>
+          {role === "user" && (
+  <>
+    <NavLink to="/scan">Scan</NavLink>
+    <NavLink to="/reports">Reports</NavLink>
+  </>
+)}
 
           {isAuthenticated && (
             <>
               <div className="h-[1px] bg-slate-200 dark:bg-slate-800 my-2"></div>
-              <NavLink
-                to="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 p-2.5 rounded-lg text-slate-555 dark:text-slate-350"
-              >
-                <Activity className="w-4 h-4 text-cyan-550" />
-                Audit Shell
-              </NavLink>
+              
 
-              {user?.role === "admin" && (
-                <NavLink
-                  to="/manufacturers"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 p-2.5 rounded-lg text-slate-555 dark:text-slate-350"
-                >
-                  <Building2 className="w-4 h-4 text-cyan-550" />
-                  Manufacturers
-                </NavLink>
-              )}
+             {role === "admin" && (
+  <>
+    <NavLink to="/">Dashboard</NavLink>
+    <NavLink to="/manufacturers">Manufacturers</NavLink>
+  </>
+)}
 
-              <NavLink
-                to="/medicines"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 p-2.5 rounded-lg text-slate-555 dark:text-slate-350"
-              >
-                <Pill className="w-4 h-4 text-cyan-550" />
-                Prescriptions
-              </NavLink>
-
-              <NavLink
-                to="/qr"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 p-2.5 rounded-lg text-slate-555 dark:text-slate-350"
-              >
-                <QrCode className="w-4 h-4 text-cyan-550" />
-                Security Codes
-              </NavLink>
+              {role === "manufacturer" && (
+  <>
+    <NavLink 
+    to="/medicines"
+    className={({ isActive }) =>
+    `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
+      isActive
+        ? "bg-cyan-500/10 text-cyan-500 font-extrabold"
+        : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+    }`
+  }
+    >Medicines</NavLink>
+    <NavLink
+  to="/qr"
+  className={({ isActive }) =>
+    `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
+      isActive
+        ? "bg-cyan-500/10 text-cyan-500 font-extrabold"
+        : "text-slate-550 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+    }`
+  }
+>
+  <QrCode className="w-4 h-4" />
+  QR Codes
+</NavLink>
+  </>
+)}
 
               <div className="h-[1px] bg-slate-200 dark:bg-slate-800 my-2"></div>
               <div className="flex justify-between items-center p-2">
@@ -323,51 +285,84 @@ function MainLayout() {
 
       {/* Master Main view screen layout */}
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
-        <Routes>
-          {/* SECURE ROUTES */}
-          <Route 
-            path="/" 
-            element={
-              <ProtectedRoute>
-                <DashboardView />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/manufacturers" 
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <ManufacturersView />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/medicines" 
-            element={
-              <ProtectedRoute>
-                <MedicinesView />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/qr" 
-            element={
-              <ProtectedRoute>
-                <QRGeneratorView />
-              </ProtectedRoute>
-            } 
-          />
+  <Routes>
 
-          {/* PUBLIC ROUTES */}
-          <Route path="/scan" element={<VerificationScanningView onSwitchTab={handleSwitchTab} />} />
-          <Route path="/reports" element={<ReportingView />} />
-          <Route path="/login" element={<AuthView />} />
-          <Route path="/register" element={<AuthView />} />
+    <Route
+      path="/login"
+      element={<AuthView />}
+    />
 
-          {/* FALLBACK */}
-          <Route path="*" element={<Navigate to="/scan" replace />} />
-        </Routes>
-      </main>
+    <Route
+      path="/"
+      element={
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <DashboardView />
+        </ProtectedRoute>
+      }
+    />
+
+    <Route
+      path="/manufacturers"
+      element={
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <ManufacturersView />
+        </ProtectedRoute>
+      }
+    />
+
+    <Route
+      path="/medicines"
+      element={
+        <ProtectedRoute allowedRoles={["manufacturer", "admin"]}>
+          <MedicinesView />
+        </ProtectedRoute>
+      }
+    />
+
+    <Route
+      path="/qr"
+      element={
+        <ProtectedRoute allowedRoles={["manufacturer", "admin"]}>
+          <QRGeneratorView />
+        </ProtectedRoute>
+      }
+    />
+
+    <Route
+      path="/scan"
+      element={
+        <ProtectedRoute allowedRoles={["user"]}>
+          <VerificationScanningView />
+        </ProtectedRoute>
+      }
+    />
+
+    <Route
+      path="/reports"
+      element={
+        <ProtectedRoute allowedRoles={["user"]}>
+          <ReportingView />
+        </ProtectedRoute>
+      }
+    />
+
+   <Route
+  path="*"
+  element={
+    !isAuthenticated ? (
+      <Navigate to="/login" replace />
+    ) : role === "admin" ? (
+      <Navigate to="/" replace />
+    ) : role === "manufacturer" ? (
+      <Navigate to="/medicines" replace />
+    ) : (
+      <Navigate to="/scan" replace />
+    )
+  }
+/>
+
+  </Routes>
+</main>
 
       {/* Minimalistic Craft Footer */}
       <footer className="py-6 text-center border-t border-slate-100 dark:border-slate-900/60 bg-white/20 dark:bg-slate-950/20 text-[10px] text-slate-400 relative z-10 select-none">

@@ -36,6 +36,5 @@ transporter.sendMail({
 })
 };
 
-sendMail("245123737017@mvsrec.edu.in", "Test Email", "This is a test email from Pharmashield.");
 
 export { sendMail };

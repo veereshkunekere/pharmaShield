@@ -426,7 +426,7 @@ async function startServer() {
 
 
   // 2. Manufacturers CRUD Endpoints
-  app.get("/api/manufacturers",protect,authorize("admin"), (req, res) => {
+  app.get("/api/manufacturers",protect,authorize("admin","manufacturer"), (req, res) => {
     const { search, limit, page } = req.query;
     let list = [...manufacturers];
 
@@ -507,7 +507,7 @@ async function startServer() {
     res.json(list);
   });
 
-  app.post("/api/medicines", (req, res) => {
+  app.post("/api/medicines",protect, authorize("manufacturer"), (req, res) => {
     const { name, genericName, manufacturerId, dosageForm, strength, description, batches } = req.body;
     if (!name || !genericName || !manufacturerId) {
       return res.status(400).json({ error: "Name, generic name, and manufacturer are required" });
@@ -533,7 +533,7 @@ async function startServer() {
     res.status(201).json(newMed);
   });
 
-  app.put("/api/medicines/:id", (req, res) => {
+  app.put("/api/medicines/:id", protect, authorize("manufacturer"),(req, res) => {
     const { id } = req.params;
     const index = medicines.findIndex(m => m.id === id);
     if (index === -1) {
@@ -559,7 +559,7 @@ async function startServer() {
     res.json(updated);
   });
 
-  app.delete("/api/medicines/:id", (req, res) => {
+  app.delete("/api/medicines/:id", protect, authorize("manufacturer"),(req, res) => {
     const { id } = req.params;
     const index = medicines.findIndex(m => m.id === id);
     if (index === -1) {
@@ -572,7 +572,7 @@ async function startServer() {
 
   // 4. QR Management Endpoints
   // POST /api/qr/generate -> single QR code
-  app.post("/api/qr/generate", async (req, res) => {
+  app.post("/api/qr/generate",protect, authorize("manufacturer"), async (req, res) => {
     const { medicineId, batchNumber, serialNumber, isGenuine } = req.body;
     if (!medicineId || !batchNumber || !serialNumber) {
       return res.status(400).json({ error: "Medicine, Batch, and Serial Number are required" });
@@ -622,7 +622,7 @@ newQr.downloadUrl = imageBase64;
   });
 
   // POST /api/qr/generate/bulk -> bulk QR codes
-  app.post("/api/qr/generate/bulk", async (req, res) => {
+  app.post("/api/qr/generate/bulk",protect, authorize("manufacturer"), async (req, res) => {
     const { medicineId, batchNumber, count, startSerialNumber, isGenuine } = req.body;
     if (!medicineId || !batchNumber || !count) {
       return res.status(400).json({ error: "Medicine, Batch, and count are required" });
@@ -700,7 +700,6 @@ newQr.downloadUrl = imageBase64;
     const loc = location || "Unknown Region";
     const dev = device || "Mobile Scanner (PharmaShield App)";
 
-    // BROKEN - replace from line 651 to 698 with this:
 
     if (!qr) {
       // Unregistered = fake
@@ -896,18 +895,21 @@ res.json({
 
     // Charts: Over last 7 days
     const scansOverTime = [];
-    for (let i = 6; i >= 0; i--) {
-      const dt = new Date(Date.now() - i * 24 * 3600 * 1000);
-      const dateStr = dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      
-      const genuineCount = Math.floor(Math.random() * 15 + 5);
-      const fakeCount = Math.floor(Math.random() * 4);
-      scansOverTime.push({
-        date: dateStr,
-        genuine: genuineCount,
-        fake: fakeCount
-      });
-    }
+for (let i = 6; i >= 0; i--) {
+  const dt = new Date(Date.now() - i * 24 * 3600 * 1000);
+  const dateStr = dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const dayStart = new Date(dt).setHours(0,0,0,0);
+  const dayEnd = new Date(dt).setHours(23,59,59,999);
+  const dayLogs = scanLogs.filter(l => {
+    const t = new Date(l.timestamp).getTime();
+    return t >= dayStart && t <= dayEnd;
+  });
+  scansOverTime.push({
+    date: dateStr,
+    genuine: dayLogs.filter(l => l.scanStatus === "genuine").length,
+    fake: dayLogs.filter(l => l.scanStatus === "fake").length
+  });
+}
 
     // Dosage Form distribution
     const formCounts = {};
@@ -935,7 +937,7 @@ res.json({
   });
 
   // GET /api/admin/qr/list
-  app.get("/api/admin/qr/list", protect, authorize("admin"), (req, res) => {
+  app.get("/api/admin/qr/list", protect, authorize("admin","manufacturer"), (req, res) => {
     res.json(qrCodes);
   });
 

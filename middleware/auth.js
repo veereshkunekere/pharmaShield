@@ -18,6 +18,7 @@ export const protect = (req, res, next) => {
     );
 
     req.user = decoded;
+    console.log("Decoded user:", req.user);
 
     next();
   } catch {
@@ -32,7 +33,7 @@ export const authorize =
   (req, res, next) => {
 
     if (!roles.includes(req.user.role)) {
-      console.warn(`User role ${req.user.role} is not authorized to access this route`);
+      console.warn(`User role ${req.user.role} is not authorized to access this route only ${roles} accesable`);
       return res.status(403).json({
         error: "Forbidden"
       });

@@ -58,13 +58,21 @@ export default function AuthView() {
         await register({ name, email, password, role });
       }
       // Successful registration/login redirects safely
-      if (role === "admin") {
+     const loggedInUser = await login({
+  email,
+  password
+});
+
+if (loggedInUser.role === "admin") {
   navigate("/");
-} else if (role === "manufacturer") {
+}
+else if (loggedInUser.role === "manufacturer") {
   navigate("/medicines");
-} else {
+}
+else {
   navigate("/scan");
 }
+
     } catch (err) {
       if (err instanceof z.ZodError) {
         const fieldErrors = {};
